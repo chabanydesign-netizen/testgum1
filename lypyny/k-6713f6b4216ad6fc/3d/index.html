@@ -68,7 +68,7 @@ td.n{white-space:normal;min-width:200px}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-fetch('data.json').then(r=>r.json()).then(D=>{
+fetch('data.json?v=01b02721').then(r=>r.json()).then(D=>{
 const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
 const L={socket:{n:'Розетки'},switch:{n:'Вимикачі'},light:{n:'Світло'},water:{n:'Вода'},sewer:{n:'Каналізація'},san:{n:'Сантехніка'},furn:{n:'Меблі'},grp:{n:'Групи світла'},led:{n:'Підсвітка'},mont:{n:'Монтаж'},demo:{n:'Демонтаж'},dm:{n:'Розміри'}};
 Object.keys(L).forEach(k=>L[k].c=k==='dm'?cv('--accent'):cv('--'+k));
