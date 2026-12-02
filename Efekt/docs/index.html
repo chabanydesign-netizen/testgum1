@@ -111,17 +111,10 @@
         <h1>Efekt</h1>
         <p class="subtitle">Документація</p>
 
-        <form id="f">
-            <h3>Введіть код доступу</h3>
-            <input id="code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-label="Код доступу">
-            <button class="btn btn-gold" type="submit" id="go"><i class="fas fa-lock-open"></i> Відкрити</button>
-            <p class="msg" id="msg"></p>
-        </form>
-
-        <div id="ok" class="hidden">
+        <div id="ok">
             <h3>План приміщення</h3>
-            <a id="view" class="btn btn-gold" target="_blank"><i class="far fa-file-pdf"></i> Переглянути PDF</a>
-            <a id="dl" class="btn btn-doc" download="Efekt_plan.pdf"><i class="fas fa-download"></i> Завантажити PDF</a>
+            <a id="view" href="plan.pdf" class="btn btn-gold" target="_blank"><i class="far fa-file-pdf"></i> Переглянути PDF</a>
+            <a id="dl" href="plan.pdf" class="btn btn-doc" download="Efekt_plan.pdf"><i class="fas fa-download"></i> Завантажити PDF</a>
         </div>
 
         <div class="contact-block">
@@ -131,26 +124,5 @@
         <a href="../index.html" class="back">← До проєкту</a>
     </div>
 
-<script>
-const f = document.getElementById('f'), msg = document.getElementById('msg'), go = document.getElementById('go');
-f.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const pass = document.getElementById('code').value.trim().toUpperCase();
-  if (!pass) return;
-  go.disabled = true; msg.style.color = '#ccc'; msg.textContent = 'Перевіряю…';
-  try {
-    const buf = new Uint8Array(await (await fetch('plan.bin')).arrayBuffer());
-    const salt = buf.slice(1, 17), iv = buf.slice(17, 29), ct = buf.slice(29);
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:600000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-    const pdf = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
-    const url = URL.createObjectURL(new Blob([pdf], {type:'application/pdf'}));
-    document.getElementById('view').href = url; document.getElementById('dl').href = url;
-    f.classList.add('hidden'); document.getElementById('ok').classList.remove('hidden');
-  } catch (err) {
-    msg.style.color = '#e9a'; msg.textContent = 'Невірний код. Спробуйте ще раз.';
-  } finally { go.disabled = false; }
-});
-</script>
 </body>
 </html>
