@@ -76,7 +76,7 @@ const on={socket:false,switch:false,light:false,water:false,sewer:false,san:fals
 const PFX={socket:'Р',switch:'В',light:'С',water:'ВД',sewer:'К'};
 const FLOORS=D.storeys.map((s,i)=>({i,name:(i+1)+' поверх',elev:s.elev})).filter(f=>D.points.some(p=>p.s===f.i)||Object.keys(D.meshes).some(k=>k.endsWith('|'+f.i)&&!k.startsWith('roof')));
 let FL=0,ROOM=null;
-document.getElementById('meta').innerHTML='З моделі ArchiCAD (IFC 25.11) і аркушів PDF «Липини 5» · '+D.points.length+' точок<br>ред. 3 · 04.12.2026';
+document.getElementById('meta').innerHTML='З моделі ArchiCAD (IFC 25.11) і аркушів PDF «Липини 5» · '+D.points.length+' точок<br>ред. 3 · 04.12.2026 · <b style="color:#b5482f">розетки й світло — з моделі 25.11, звіряти з арк. 19–26</b>';
 const m=v=>v/1000;
 const W2=(x,y,z)=>new THREE.Vector3(m(x),m(z),-m(y));
 const st=document.getElementById('stage'),SW=()=>st.clientWidth,SH=()=>st.clientHeight;
