@@ -81,7 +81,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')sd.hidden=true})})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-fetch('data.json?v=378eb272').then(r=>r.json()).then(D=>{
+fetch('data.json?v=58e609d2').then(r=>r.json()).then(D=>{
 const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
 const L={socket:{n:'Розетки'},switch:{n:'Вимикачі'},light:{n:'Світло'},water:{n:'Вода'},sewer:{n:'Каналізація'},san:{n:'Сантехніка'},furn:{n:'Меблі'},grp:{n:'Групи світла'},led:{n:'Підсвітка'},mont:{n:'Монтаж'},demo:{n:'Демонтаж'},dm:{n:'Розміри'}};
 Object.keys(L).forEach(k=>L[k].c=k==='dm'?cv('--accent'):cv('--'+k));
@@ -89,7 +89,7 @@ const on={socket:false,switch:false,light:false,water:false,sewer:false,san:fals
 const PFX={socket:'Р',switch:'В',light:'С',water:'ВД',sewer:'К'};
 const FLOORS=D.storeys.map((s,i)=>({i,name:(i+1)+' поверх',elev:s.elev})).filter(f=>D.points.some(p=>p.s===f.i)||Object.keys(D.meshes).some(k=>k.endsWith('|'+f.i)&&!k.startsWith('roof')));
 let FL=0,ROOM=null;
-document.getElementById('meta').innerHTML='Електрика — з креслень «Липини 5» (арк. 19–26), стіни й меблі — з моделі ArchiCAD · '+D.points.length+' точок<br>ред. 3 · 04.12.2026';
+document.getElementById('meta').innerHTML='Електрика — з креслень «Липини 5» (арк. 19–26, висоти підсвіток — виводи арк. 21–22), стіни й меблі — з моделі ArchiCAD · '+D.points.length+' точок<br>ред. 4 · 04.12.2026';
 const m=v=>v/1000;
 const W2=(x,y,z)=>new THREE.Vector3(m(x),m(z),-m(y));
 const st=document.getElementById('stage'),SW=()=>st.clientWidth,SH=()=>st.clientHeight;
@@ -146,7 +146,7 @@ D.points.forEach(p=>{const pre=(p.s+1)+PFX[p.k];cnt[pre]=(cnt[pre]||0)+1;p.id=pr
  const fy=D.storeys[p.s].elev,base=W2(p.x,p.y,fy);if(p.h>=20)DIMS.push({pid:p.id,a:base,b:p.pos.clone(),t:String(p.h),v:true});P.push(p)});
 const byId={};P.forEach(p=>byId[p.id]=p);
 // групи освітлення (арк. 28–29 «Липини 2» = арк. 25–26 «Липини 5»): кожна група свого кольору — вимикач, траса й світильники
-const ST=(D.strips||[]).map(x=>{const z=D.storeys[x.s].elev+2250;const a=W2(x.seg[0],x.seg[1],z),b=W2(x.seg[2],x.seg[3],z);return Object.assign({},x,{a,b,mid:a.clone().lerp(b,.5),vis:false})});
+const ST=(D.strips||[]).map(x=>{const z=D.storeys[x.s].elev+(x.h??2250);const a=W2(x.seg[0],x.seg[1],z),b=W2(x.seg[2],x.seg[3],z);return Object.assign({},x,{a,b,mid:a.clone().lerp(b,.5),vis:false})});
 const GS=(D.groups||[]).map(g=>{const mem=P.filter(p=>(p.grp||[]).includes(g.id));const lt=mem.filter(p=>p.k==='light');const led=ST.filter(x=>x.grp===g.id);
  const ps=[...lt.map(p=>p.pos),...led.map(x=>x.mid)];const tag=ps.length?ps.reduce((v,q)=>v.add(q),new THREE.Vector3()).multiplyScalar(1/ps.length):null;
  return Object.assign({},g,{tag,sw:mem.filter(p=>p.k==='switch'),lt,led,vis:false})});
@@ -162,7 +162,9 @@ const GV=document.createElementNS('http://www.w3.org/2000/svg','svg');GV.setAttr
 function drawGroups(placed,w,h){const cur=selId?byId[selId]:null,act=new Set(cur?(cur.grp||[]):[]);let o='',tg='';
  const pr=v=>{const q=v.clone().project(cam);return q.z<1?[(q.x+1)/2*w,(1-q.y)/2*h]:null};
  ST.forEach(x=>{if(!x.vis)return;const g=GB[x.grp],A=pr(x.a),B=pr(x.b);if(!A||!B)return;const op=act.size?(g&&act.has(g.id)?1:.2):1;
-  o+='<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" style="stroke:#FFE14D;stroke-width:9;stroke-linecap:round;opacity:'+op+'"/><line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" style="stroke:'+(g?g.c:'#B89A00')+';stroke-width:4;stroke-linecap:round;opacity:'+op+'"/>'});
+  o+='<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" style="stroke:#FFE14D;stroke-width:9;stroke-linecap:round;opacity:'+op+'"/><line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" style="stroke:'+(g?g.c:'#B89A00')+';stroke-width:4;stroke-linecap:round;opacity:'+op+'"/>';
+  const M=pr(x.mid);if(M&&op>.5&&x.h!=null){const top=x.how&&x.how.indexOf('стел')>=0,t=top?'стеля':'h '+x.h,lw=t.length*6.2+10,lh=15;
+   tg+='<g><title>'+(x.name?x.name+'. ':'')+(x.out||'')+' → '+(top?'від стелі, '+x.h+' мм від чистої підлоги':'висота '+x.h+' мм від чистої підлоги')+' (арк. '+(21+x.s)+')</title><rect x="'+(M[0]-lw/2)+'" y="'+(M[1]-lh/2)+'" width="'+lw+'" height="'+lh+'" rx="4" style="fill:#fff;stroke:#B89A00;stroke-width:1"/><text x="'+M[0]+'" y="'+(M[1]+4)+'" style="fill:#5A4A00;font:600 10px var(--f);text-anchor:middle">'+t+'</text></g>'}});
  GS.forEach(g=>{if(!g.vis||!g.tag)return;const op=act.size?(act.has(g.id)?1:.15):.9;
   const T=pr(g.tag);if(T&&op>.5){const lw=26,lh=16;tg+='<g opacity="'+op+'"><rect x="'+(T[0]-lw/2)+'" y="'+(T[1]-lh/2)+'" width="'+lw+'" height="'+lh+'" rx="8" style="fill:'+g.c+';stroke:#fff;stroke-width:1.5"/><text x="'+T[0]+'" y="'+(T[1]+4)+'" style="fill:#fff;font:700 11px var(--f);text-anchor:middle">'+gName(g)+'</text></g>';placed.push({x:T[0],y:T[1],w:lw,h:lh})}});
  GV.innerHTML=o+tg}
