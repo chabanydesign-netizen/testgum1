@@ -110,7 +110,7 @@ function open_(k){
   TABS.forEach(([t])=>$('#s-'+t).hidden=t!==k);
   document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-current',b.dataset.k===k?'page':'false');if(b.dataset.k===k){const n=$('#nav');n.scrollLeft=b.offsetLeft-n.offsetLeft-n.clientWidth/2+b.offsetWidth/2}});
   if(k==='plan')fit();if(k==='alb')sheetPage(AP,true);if(k==='komp')buildKomp();
-  if(k==='tech'&&!$('#s-tech iframe')){const f=el('iframe');f.title='3D Технагляд';f.src=D.tech;$('#s-tech').append(f)}
+  if(k==='tech'&&!$('#s-tech iframe')){const f=el('iframe');f.title='3D Технагляд';f.allow='fullscreen';f.allowFullscreen=true;f.src=D.tech;$('#s-tech').append(f)}
 }
 /* ---- план ---- */
 function buildPlan(){

@@ -8,14 +8,14 @@
 <title>Липини · інженерія</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap">
 <style>
-/* Layout: brand header, floor + layer chips, 3D stage (walls cut at 1.7 m), element card, schedule table. One column, phone first. */
+/* Layout: full-screen app — header + chip rows, 3D stage fills the rest (page never scrolls), point card floats at bottom, schedule + questions in a side panel. */
 :root{--bg:#EFE9E1;--panel:#FBF8F4;--fg:#2B2622;--muted:#6E655D;--line:#D8CFC4;--accent:#C07B5A;--stage:#E6DED3;--warn:#B4561F;--warnbg:#F6E3D6;
 --socket:#B8781A;--switch:#7F5FD0;--light:#D4A017;--water:#2F7FD0;--sewer:#7A5A44;--san:#8A8178;--furn:#B08A5C;--grp:#2F5FD0;--led:#E8B800;--mont:#2E9E4F;--demo:#E03C31;
 --f:'Manrope',system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E1B18;--panel:#282420;--fg:#F1EBE3;--muted:#A99F95;--line:#3D3731;--stage:#2C2723;--warn:#F0A070;--warnbg:#3A2A20;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#1E1B18;--panel:#282420;--fg:#F1EBE3;--muted:#A99F95;--line:#3D3731;--stage:#2C2723;--warn:#F0A070;--warnbg:#3A2A20;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:15px;margin:0}
-.wrap{max-width:1100px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}.app{position:fixed;inset:0;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}.top{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:10px 14px 6px}.top h1{font-size:17px}.top .meta{flex:1;min-width:200px}.acts{display:flex;gap:6px}#bSide{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.ctl{display:flex;flex-direction:column;gap:6px;padding:0 14px 8px}.ctl .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ctl .row::-webkit-scrollbar{display:none}.ctl .row>*{flex:none}#cardw{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100% - 24px));max-height:42%;display:flex;z-index:5}#cardw[hidden]{display:none}#cardw #card{overflow:auto;width:100%;box-shadow:0 8px 30px #0003;padding-right:34px}.x{position:absolute;right:6px;top:6px;padding:4px 9px;z-index:1}#side{position:absolute;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:10;display:flex;flex-direction:column;box-shadow:-10px 0 40px #0003}#side[hidden]{display:none}.sh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:relative}.sh .x{position:static}.sb{overflow:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .brand{font-weight:700;letter-spacing:.14em;font-size:13px;color:var(--accent)}
 h1{font-size:20px;font-weight:700;margin:2px 0 0;text-wrap:balance}
@@ -28,12 +28,12 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button.off{opacity:.4}
 button.sel{border-color:var(--accent);color:var(--accent)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-#stage{position:relative;height:min(68vh,620px);min-height:380px;border-radius:14px;background:var(--stage);overflow:hidden;touch-action:none;cursor:grab}
+#stage{position:relative;flex:1;min-height:0;background:var(--stage);overflow:hidden;touch-action:none;cursor:grab}
 .lbl,.mk{position:absolute;font-size:11px;font-weight:500;padding:1px 5px;border-radius:4px;background:var(--panel);border:1px solid;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);font-variant-numeric:tabular-nums}
 .dims{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.dims line{stroke:var(--accent);stroke-width:1.3}.dims line.ex{stroke-width:.8;opacity:.6}.dims line.tk{stroke-width:2}.dims rect{fill:var(--panel);stroke:var(--accent);stroke-width:1}.dims text{fill:var(--accent);font:600 11px var(--f);text-anchor:middle;font-variant-numeric:tabular-nums}
 .gchip{display:inline-block;color:#fff;border-radius:8px;padding:0 5px;margin-left:4px;font-weight:700;font-size:10px;line-height:14px}.gsv{z-index:1}
 .mk{z-index:2;font-weight:700;transform:translate(-50%,-150%)}
-.hint{position:absolute;left:12px;right:12px;bottom:10px;font-size:12px;line-height:1.35;color:var(--muted);pointer-events:none}
+.hint{position:absolute;left:12px;right:12px;top:8px;font-size:12px;line-height:1.35;color:var(--muted);pointer-events:none}
 #card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:96px}
 #card .t{font-weight:700;display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
 #card .k{font-size:12px;color:var(--muted);font-weight:400}
@@ -49,23 +49,36 @@ tbody tr:hover{background:var(--stage)}
 td.n{white-space:normal;min-width:200px}
 .note{font-size:12px;color:var(--muted);line-height:1.6}
 .qs{margin:0;padding-left:18px;line-height:1.6}
+html.emb .brand,html.emb h1,html.emb .pdfbtn{display:none!important}@media (max-width:700px){.top{padding:8px 10px 4px;gap:4px 8px}.top .meta{font-size:11px;line-height:1.35;min-width:0}.brand{font-size:11px}.top h1{font-size:15px}.ctl{padding:0 10px 6px;gap:4px}.ctl button{padding:5px 10px}.hint{display:none}#cardw{max-height:34%}#cardw #card{padding:10px 34px 10px 12px;font-size:14px}}
 </style>
-<div class="wrap">
-<header>
+<div class="app">
+<header class="top">
  <div><div class="brand">CHABANY DESIGN</div><h1>Будинок у Липинах · інженерія</h1></div>
  <div><div class="meta" id="meta"></div><a class="pdfbtn" href="../../hub/#alb" target="_blank" rel="noopener">Альбом креслень</a></div>
+ <div class="acts"><button id="bSide" type="button">Відомість і питання</button><button id="bFs" type="button" title="На весь екран" aria-label="На весь екран">⛶</button></div>
 </header>
+<div class="ctl">
 <div class="row" id="floors"><span class="cap">ПОВЕРХ</span></div>
 <div class="row" id="rooms"><span class="cap">ПРИМІЩЕННЯ</span></div>
 <div class="row" id="layers"><span class="cap">ШАРИ</span></div>
+</div>
 <div id="stage"><div class="hint">Один палець — крутити (у «Вид зверху» — рухати) · два пальці — рухати й масштаб · ПКМ/Shift — рухати · тисни на точку</div></div>
-<div id="card"><div class="r">Обери поверх, далі приміщення (або «Усі»), потім увімкни потрібні шари: розетки, вимикачі, світло, воду, розміри. Спочатку всі шари вимкнені. Натисни на точку в моделі або на рядок у відомості, і з'явиться її висота, прив'язки та склад рамки. Стіни зрізані під стелею, перекриття зняте.</div></div>
+<div id="cardw"><button class="x" id="bCard" type="button" aria-label="Сховати">✕</button><div id="card"><div class="r">Обери поверх, далі приміщення (або «Усі»), потім увімкни потрібні шари: розетки, вимикачі, світло, воду, розміри. Спочатку всі шари вимкнені. Натисни на точку в моделі або на рядок у відомості, і з'явиться її висота, прив'язки та склад рамки. Стіни зрізані під стелею, перекриття зняте.</div></div></div>
+<aside id="side" hidden><div class="sh"><b>Відомість і питання</b><button class="x" id="bClose" type="button" aria-label="Закрити">✕</button></div><div class="sb">
 <h2>Питання до креслень</h2>
 <div class="flag" style="background:var(--panel);color:var(--fg);border:1px solid var(--line)"><ol class="qs" id="qs"></ol></div>
 <h2>Відомість точок</h2>
 <div class="tw"><table><thead><tr><th>Марка</th><th>Приміщення</th><th>Що</th><th>Висота центру</th><th>Низ</th><th>Від стін</th></tr></thead><tbody id="tbl"></tbody></table></div>
 <div class="note">Висоти від рівня свого поверху в моделі (1 пов. ±0,000; 2 пов. +3,270). Для рамок висота центру: так ставить точку вставки бібліотечний елемент. Сантехніку й світильники взято з моделі ArchiCAD, каналізацію й прилади — з аркушів 11–12 PDF «Липини 5» (відмітки від чистої підлоги, до центру виводу; стояків і трас на аркушах немає). Опалення — арк. 13–14, кондиціонери — 17–18, стелі — 27–29, підлоги — 30–31 (у 3D ще не перенесено, див. альбом). <b>Увага:</b> у «Липини 5» на арк. 19–26 змінено розетки, виводи й світильники (Гостьова, Гардероб, кухня-вітальня, сходи, санвузли); точки в 3D ще з моделі 25.11 — для майстрів по електриці звіряти з аркушами PDF, поки не буде нового IFC.</div>
+</div></aside>
 </div>
+<script>
+(()=>{const $=i=>document.getElementById(i),sd=$('side');
+$('bSide').onclick=()=>{sd.hidden=!sd.hidden};$('bClose').onclick=()=>{sd.hidden=true};$('bCard').onclick=()=>{$('cardw').hidden=true};
+const fe=document.documentElement,fs=$('bFs'),emb=window.top!==window,api=!!(fe.requestFullscreen||fe.webkitRequestFullscreen);if(emb)fe.classList.add('emb');if(!api&&!emb)fs.hidden=true;
+fs.onclick=()=>{if(!api){window.open(location.href,'_blank');return}if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(fe.requestFullscreen||fe.webkitRequestFullscreen).call(fe)}};
+addEventListener('keydown',e=>{if(e.key==='Escape')sd.hidden=true})})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 fetch('data.json?v=9d3350cd').then(r=>r.json()).then(D=>{
@@ -238,10 +251,10 @@ function show(id,fly){const p=byId[id];if(!p)return;selId=id;if(p.s!==FL){FL=p.s
  if(fly){tgt.copy(p.pos);rad=3.2}
  const fl=(p.s+1)+' поверх';const hb=p.k==='light'?'':p.k==='sewer'?'<div class="r">Відмітка центру виводу від чистої підлоги · '+p.src+'</div>':p.k==='water'&&p.ps?'<div class="r">Низ '+p.hb+' · верх '+p.ht+' від рівня поверху</div><div class="r">Аркуш PDF: '+p.ps+'</div>':'<div class="r">Низ '+p.hb+' · верх '+p.ht+' від рівня поверху</div>';
  const items=(p.items||[]).filter(x=>x[0]&&x[0]!=='-').map((x,i)=>'<div class="r">'+(i+1)+'. '+(x[1]||x[0]).replace(/\s+/g,' ')+'</div>').join('');
- document.getElementById('card').innerHTML='<div class="t"><span class="dot" style="background:'+L[p.k].c+'"></span>'+p.id+' · '+(p.k==='light'||p.k==='water'||p.k==='sewer'?p.t:(p.frame||'Рамка').replace('Рамка х','Рамка ×')+(p.ori?', '+p.ori.toLowerCase():''))+'<span class="k">'+L[p.k].n+' · '+fl+(p.room?' · '+p.room:'')+'</span></div><div class="r"><b style="color:var(--fg)">Висота центру: '+p.h+'</b></div>'+(p.ties.length?'<div class="r"><b style="color:var(--fg)">Від стін (до центру): '+p.ties.join(' · ')+'</b> — розмірні лінії на 3D</div>':'')+hb+grpHtml(p)+items+p.flag.map(f=>'<div class="flag">'+f+'</div>').join('');apply()}
+ document.getElementById('cardw').hidden=false;document.getElementById('card').innerHTML='<div class="t"><span class="dot" style="background:'+L[p.k].c+'"></span>'+p.id+' · '+(p.k==='light'||p.k==='water'||p.k==='sewer'?p.t:(p.frame||'Рамка').replace('Рамка х','Рамка ×')+(p.ori?', '+p.ori.toLowerCase():''))+'<span class="k">'+L[p.k].n+' · '+fl+(p.room?' · '+p.room:'')+'</span></div><div class="r"><b style="color:var(--fg)">Висота центру: '+p.h+'</b></div>'+(p.ties.length?'<div class="r"><b style="color:var(--fg)">Від стін (до центру): '+p.ties.join(' · ')+'</b> — розмірні лінії на 3D</div>':'')+hb+grpHtml(p)+items+p.flag.map(f=>'<div class="flag">'+f+'</div>').join('');apply()}
 const tb=document.getElementById('tbl');
 function buildTable(){tb.innerHTML='';P.filter(vis).forEach(p=>{const tr=document.createElement('tr');tr.innerHTML='<td><span style="color:'+L[p.k].c+';font-weight:700">'+p.id+'</span></td><td>'+(p.room||'—')+'</td><td class="n">'+p.t+((p.grp||[]).length?' '+p.grp.map(i=>GC[i]?'<span class="gchip" style="background:'+GC[i].c+'">Г'+GC[i].num+'</span>':'').join(''):'')+(p.flag.length?' <span style="color:var(--warn)">· уточнити</span>':'')+'</td><td>'+p.h+'</td><td>'+(p.k==='light'||p.k==='sewer'?'—':p.hb)+'</td><td>'+(p.ties.join(' · ')||'—')+'</td>';
- tr.onclick=()=>{show(p.id,true);st.scrollIntoView({behavior:'smooth',block:'center'})};tb.appendChild(tr)})}
+ tr.onclick=()=>{show(p.id,true);if(innerWidth<1000)document.getElementById('side').hidden=true};tb.appendChild(tr)})}
 const qs=[];P.filter(p=>p.flag.length).forEach(p=>qs.push('<b>'+p.id+'</b> ('+(p.room||'—')+', '+(p.s+1)+' пов.): '+p.flag.join(' ')));
 ["Розетки, виводи й світильники: у «Липини 5» змінено арк. 19–26 (Гостьова, Гардероб, кухня-вітальня, сходи, санвузли, кабінет). Точки в 3D ще з IFC від 25.11. Потрібен свіжий IFC з ArchiCAD, тоді 3D оновиться повністю.", "Сходи: схему «з 4 місць, прохідний–перехресний–перехресний–прохідний» і підписи «люстра між поверхами / трек на 2 поверсі» з арк. 25–26 прибрано, лишився напис «підключення освітлення на сходовій клітці». Як вмикаємо світло на сходах?", "Рушникосушки: виводи К220В (h=400–500) з арк. 21–22 прибрано; на арк. 12 підключення рушникосушки +0,500 «уточнити по місцю». Електрична чи водяна, і де живлення?", "Пральня: на арк. 11 «Липини 5» прив'язку виводів пральної машини змінено 1050 → 975; у моделі (і в 3D) 1025. Яку брати?", "Виводи води 2-го поверху (6 шт.) у моделі прив'язані до зони «Спальня 1», а за аркушем 12 це ванна. Тут показано як «Ванна»; у ArchiCAD виправити зону.", "Висоти виводів води в моделі й на аркушах 11–12 PDF здебільшого не збігаються (у моделі часто 705 — схоже на типову висоту об'єкта). Для майстрів брати PDF? Тоді оновити модель.", "Опалення є в «Липини 5» (арк. 13–14: водяна тепла підлога ~94 м² на 1-му і ~100 м² на 2-му поверсі, радіатори). У 3D його ще немає: переносити? Котельня: розетки «згідно технічних вимог обладнання» (арк. 19) — потрібні вимоги від постачальника котла.", "Каналізація: на аркушах лише виводи з Ø і відмітками, стояків і трас немає. Де стояки й ухил — потрібна схема або вирішує майстер на місці?", "Нуль PDF — «чиста» підлога. У моделі 1-й поверх має рівні перекриття 0 і +170. Перевірити, що рівень поверху в моделі = чиста підлога, інакше висоти розійдуться.", "Висоти рамок у моделі — до центру. На аркушах для майстрів підписувати центр чи низ підрозетника? Зараз у відомості обидва."].forEach(q=>qs.push(q));
 document.getElementById('qs').innerHTML=qs.map(q=>'<li>'+q+'</li>').join('');
