@@ -64,11 +64,11 @@ td.n{white-space:normal;min-width:200px}
 <div class="flag" style="background:var(--panel);color:var(--fg);border:1px solid var(--line)"><ol class="qs" id="qs"></ol></div>
 <h2>Відомість точок</h2>
 <div class="tw"><table><thead><tr><th>Марка</th><th>Приміщення</th><th>Що</th><th>Висота центру</th><th>Низ</th><th>Від стін</th></tr></thead><tbody id="tbl"></tbody></table></div>
-<div class="note">Висоти від рівня свого поверху в моделі (1 пов. ±0,000; 2 пов. +3,270). Для рамок висота центру: так ставить точку вставки бібліотечний елемент. Сантехніку й світильники взято з моделі ArchiCAD, каналізацію й прилади — з аркушів 15–16 PDF (відмітки від чистої підлоги, до центру виводу; стояків і трас на аркушах немає). Опалення в отриманих файлах немає.</div>
+<div class="note">Висоти від рівня свого поверху в моделі (1 пов. ±0,000; 2 пов. +3,270). Для рамок висота центру: так ставить точку вставки бібліотечний елемент. Сантехніку й світильники взято з моделі ArchiCAD, каналізацію й прилади — з аркушів 11–12 PDF «Липини 5» (відмітки від чистої підлоги, до центру виводу; стояків і трас на аркушах немає). Опалення — арк. 13–14, кондиціонери — 17–18, стелі — 27–29, підлоги — 30–31 (у 3D ще не перенесено, див. альбом). <b>Увага:</b> у «Липини 5» на арк. 19–26 змінено розетки, виводи й світильники (Гостьова, Гардероб, кухня-вітальня, сходи, санвузли); точки в 3D ще з моделі 25.11 — для майстрів по електриці звіряти з аркушами PDF, поки не буде нового IFC.</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-fetch('data.json?v=01b02721').then(r=>r.json()).then(D=>{
+fetch('data.json?v=9d3350cd').then(r=>r.json()).then(D=>{
 const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
 const L={socket:{n:'Розетки'},switch:{n:'Вимикачі'},light:{n:'Світло'},water:{n:'Вода'},sewer:{n:'Каналізація'},san:{n:'Сантехніка'},furn:{n:'Меблі'},grp:{n:'Групи світла'},led:{n:'Підсвітка'},mont:{n:'Монтаж'},demo:{n:'Демонтаж'},dm:{n:'Розміри'}};
 Object.keys(L).forEach(k=>L[k].c=k==='dm'?cv('--accent'):cv('--'+k));
@@ -76,7 +76,7 @@ const on={socket:false,switch:false,light:false,water:false,sewer:false,san:fals
 const PFX={socket:'Р',switch:'В',light:'С',water:'ВД',sewer:'К'};
 const FLOORS=D.storeys.map((s,i)=>({i,name:(i+1)+' поверх',elev:s.elev})).filter(f=>D.points.some(p=>p.s===f.i)||Object.keys(D.meshes).some(k=>k.endsWith('|'+f.i)&&!k.startsWith('roof')));
 let FL=0,ROOM=null;
-document.getElementById('meta').innerHTML='З моделі ArchiCAD (IFC) і аркушів PDF · '+D.points.length+' точок<br>ред. 2 · '+new Date().toLocaleDateString('uk-UA');
+document.getElementById('meta').innerHTML='З моделі ArchiCAD (IFC 25.11) і аркушів PDF «Липини 5» · '+D.points.length+' точок<br>ред. 3 · 04.12.2026';
 const m=v=>v/1000;
 const W2=(x,y,z)=>new THREE.Vector3(m(x),m(z),-m(y));
 const st=document.getElementById('stage'),SW=()=>st.clientWidth,SH=()=>st.clientHeight;
@@ -131,7 +131,7 @@ D.points.forEach(p=>{const pre=(p.s+1)+PFX[p.k];cnt[pre]=(cnt[pre]||0)+1;p.id=pr
  if(gg.length){if(p.k==='light'){md.style.color=md.style.borderColor=gg[0].c}md.innerHTML=p.id+gg.map(g=>'<span class="gchip" style="background:'+g.c+'">Г'+g.num+'</span>').join('')}
  const fy=D.storeys[p.s].elev,base=W2(p.x,p.y,fy);if(p.h>=20)DIMS.push({pid:p.id,a:base,b:p.pos.clone(),t:String(p.h),v:true});P.push(p)});
 const byId={};P.forEach(p=>byId[p.id]=p);
-// групи освітлення (арк. 28–29 PDF): кожна група свого кольору — вимикач, траса й світильники
+// групи освітлення (арк. 28–29 «Липини 2» = арк. 25–26 «Липини 5»): кожна група свого кольору — вимикач, траса й світильники
 const ST=(D.strips||[]).map(x=>{const z=D.storeys[x.s].elev+2250;const a=W2(x.seg[0],x.seg[1],z),b=W2(x.seg[2],x.seg[3],z);return Object.assign({},x,{a,b,mid:a.clone().lerp(b,.5),vis:false})});
 const GS=(D.groups||[]).map(g=>{const mem=P.filter(p=>(p.grp||[]).includes(g.id));const lt=mem.filter(p=>p.k==='light');const led=ST.filter(x=>x.grp===g.id);
  const ps=[...lt.map(p=>p.pos),...led.map(x=>x.mid)];const tag=ps.length?ps.reduce((v,q)=>v.add(q),new THREE.Vector3()).multiplyScalar(1/ps.length):null;
@@ -140,7 +140,7 @@ const GB={};GS.forEach(g=>GB[g.id]=g);
 const gName=g=>'Г'+g.num;
 function grpHtml(p){if(!(p.grp||[]).length){return p.k==='light'?'<div class="flag">Вимикач для цього світильника на аркуші не знайдено.</div>':''}
  return p.grp.map(i=>{const g=GB[i];if(!g)return '';const chip='<span class="gchip" style="background:'+g.c+'">'+gName(g)+'</span> ';
-  if(p.k==='switch')return '<div class="r">'+chip+'<b style="color:var(--fg)">'+g.key+' клавіша</b> вмикає: '+([g.lt.map(x=>x.id).join(', '),g.led.length?'підсвітку ('+g.led.length+' діл.)':''].filter(Boolean).join(' + ')||'світло, якого немає в моделі (лінія є на аркуші '+(28+g.s)+')')+'</div>';
+  if(p.k==='switch')return '<div class="r">'+chip+'<b style="color:var(--fg)">'+g.key+' клавіша</b> вмикає: '+([g.lt.map(x=>x.id).join(', '),g.led.length?'підсвітку ('+g.led.length+' діл.)':''].filter(Boolean).join(' + ')||'світло, якого немає в моделі (лінія є на аркуші '+(28+g.s)+' ред. «Липини 2»)')+'</div>';
   return '<div class="r">'+chip+'вмикається вимикачем <b style="color:var(--fg)">'+(g.sw.map(x=>x.id).join(', ')||'—')+'</b>, '+g.key+' клавіша'+(p.grp.length>1?' · <span style="color:var(--warn)">у двох групах — перевірити</span>':'')+'</div>'}).join('')}
 function hiGroups(){P.forEach(p=>p.mesh.material.emissive.setHex(0));const cur=selId?byId[selId]:null,act=new Set(cur?(cur.grp||[]):[]);
  GS.forEach(g=>{if(act.has(g.id))[...g.sw,...g.lt].forEach(p=>p.mesh.material.emissive.setHex(0x3A2A10))});if(cur)cur.mesh.material.emissive.setHex(0x553322)}
@@ -170,7 +170,7 @@ P.forEach(p=>{p.ties=[];p.tl=[];const ms=WM[p.s];if(!ms)return;
    const ds=rayD(o,side.clone().negate(),ms);if(isFinite(ds)&&ds<.35){const surf=o.clone().addScaledVector(side,-ds);o=surf.clone().addScaledVector(side,.02);wo=surf.clone().addScaledVector(side,-.03)}
    axes=[new THREE.Vector3(side.z,0,-side.x)]}}
  // до найближчого кута або відкосу прорізу: промінь у тілі стіни ловить відкос, перевіряємо, що за ним справді проріз
- // відкіс шукаємо і на висоті точки, і на 1,3 м (вікно над розеткою теж дає відкіс, як на аркуші 22)
+ // відкіс шукаємо і на висоті точки, і на 1,3 м (вікно над розеткою теж дає відкіс, як на аркуші 19)
  const tieD=dir=>{const dr=rayD(o,dir,ms);if(!wo)return dr;let best=dr;
   [wo,wo.clone().setY(m(D.storeys[p.s].elev+1300))].forEach(w=>{const dw=rayD(w,dir,ms);
    if(dw>.05&&dw<best-.05){const pr=w.clone().addScaledVector(dir,dw+.06).addScaledVector(side,.23);if(rayD(pr,side.clone().negate(),ms)>.4)best=dw}});return best};
@@ -178,11 +178,11 @@ P.forEach(p=>{p.ties=[];p.tl=[];const ms=WM[p.s];if(!ms)return;
   const dir=d1<=d2?a:n,s=p.pos.clone(),e=p.pos.clone().addScaledVector(dir,d);p.ties.push(r5(d));
   const off=onWall?side.clone():AX[1-i].clone(),u=unitU(a);
   const fw=u.dot(a)>0;DIMS.push({pid:p.id,a:s,b:e,t:String(r5(d)),off,u,wall:onWall,cp:s.dot(u),dP:fw?d1:d2,dM:fw?d2:d1,key:p.s+'|'+Math.round(Math.atan2(u.z,u.x)*20)+'|'+Math.round(s.dot(off)*20)+'|'+Math.round(off.x*2)+'|'+Math.round(off.z*2)})})});
-// ланцюжки, як на аркуші 22: точки на одній ділянці стіни між кутами/відкосами — кут → точка → точка
+// ланцюжки, як на аркуші 19: точки на одній ділянці стіни між кутами/відкосами — кут → точка → точка
 {const BY={};DIMS.forEach(d=>{if(!d.wall||!isFinite(d.dP)||!isFinite(d.dM))return;const k=byId[d.pid].k+'|'+d.key+'|'+Math.round((d.cp+d.dP)*20)+'|'+Math.round((d.cp-d.dM)*20);(BY[k]=BY[k]||[]).push(d)});
  Object.values(BY).forEach(g=>{if(g.length<2)return;g.sort((x,y)=>x.cp-y.cp);const lo=g[0].cp-g[0].dM,hi=g[g.length-1].cp+g[g.length-1].dP;
   const u=g[0].u;g.forEach(d=>d.drop=true);
-  // як на аркуші 22: кут/відкіс → розетка → розетка → … → кут/відкіс, усі на одній лінії
+  // як на аркуші 19: кут/відкіс → розетка → розетка → … → кут/відкіс, усі на одній лінії
   const y0=g[0].a.y,at=c=>g[0].a.clone().addScaledVector(u,c-g[0].cp).setY(y0);
   const stops=[lo,...g.map(d=>d.cp),hi],own=[g[0].pid,...g.map(d=>d.pid)];
   for(let k=1;k<stops.length;k++){const len=stops[k]-stops[k-1];if(len>.02)DIMS.push({pid:own[Math.min(k,own.length-1)],a:at(stops[k-1]),b:at(stops[k]),t:String(r5(len)),off:g[0].off,u,key:g[0].key+'|ch'})}});
@@ -243,7 +243,7 @@ const tb=document.getElementById('tbl');
 function buildTable(){tb.innerHTML='';P.filter(vis).forEach(p=>{const tr=document.createElement('tr');tr.innerHTML='<td><span style="color:'+L[p.k].c+';font-weight:700">'+p.id+'</span></td><td>'+(p.room||'—')+'</td><td class="n">'+p.t+((p.grp||[]).length?' '+p.grp.map(i=>GC[i]?'<span class="gchip" style="background:'+GC[i].c+'">Г'+GC[i].num+'</span>':'').join(''):'')+(p.flag.length?' <span style="color:var(--warn)">· уточнити</span>':'')+'</td><td>'+p.h+'</td><td>'+(p.k==='light'||p.k==='sewer'?'—':p.hb)+'</td><td>'+(p.ties.join(' · ')||'—')+'</td>';
  tr.onclick=()=>{show(p.id,true);st.scrollIntoView({behavior:'smooth',block:'center'})};tb.appendChild(tr)})}
 const qs=[];P.filter(p=>p.flag.length).forEach(p=>qs.push('<b>'+p.id+'</b> ('+(p.room||'—')+', '+(p.s+1)+' пов.): '+p.flag.join(' ')));
-["Виводи води 2-го поверху (6 шт.) у моделі прив'язані до зони «Спальня 1», а за аркушем 16 це ванна. Тут показано як «Ванна»; у ArchiCAD виправити зону.", "Висоти виводів води в моделі й на аркушах 15–16 PDF здебільшого не збігаються (у моделі часто 705 — схоже на типову висоту об'єкта). Для майстрів брати PDF? Тоді оновити модель.", "Опалення (котел, колектори, радіатори, тепла підлога) немає ні в IFC, ні в PDF: в альбомі бракує аркушів 1–4, 13–14, 17–21. Чи є окремий проєкт опалення? Є лише терморегулятори теплої підлоги в умовних позначеннях аркушів 22–23.", "Каналізація: на аркушах лише виводи з Ø і відмітками, стояків і трас немає. Де стояки й ухил — потрібна схема або вирішує майстер на місці?", "Нуль PDF — «чиста» підлога. У моделі 1-й поверх має рівні перекриття 0 і +170. Перевірити, що рівень поверху в моделі = чиста підлога, інакше висоти розійдуться.", "Біде й унітаз 2-го поверху: на аркуші обидва лише з холодною водою, у моделі біде має й гарячу. Як правильно?", "Висоти рамок у моделі — до центру. На аркушах для майстрів підписувати центр чи низ підрозетника? Зараз у відомості обидва."].forEach(q=>qs.push(q));
+["Розетки, виводи й світильники: у «Липини 5» змінено арк. 19–26 (Гостьова, Гардероб, кухня-вітальня, сходи, санвузли, кабінет). Точки в 3D ще з IFC від 25.11. Потрібен свіжий IFC з ArchiCAD, тоді 3D оновиться повністю.", "Сходи: схему «з 4 місць, прохідний–перехресний–перехресний–прохідний» і підписи «люстра між поверхами / трек на 2 поверсі» з арк. 25–26 прибрано, лишився напис «підключення освітлення на сходовій клітці». Як вмикаємо світло на сходах?", "Рушникосушки: виводи К220В (h=400–500) з арк. 21–22 прибрано; на арк. 12 підключення рушникосушки +0,500 «уточнити по місцю». Електрична чи водяна, і де живлення?", "Виводи води 2-го поверху (6 шт.) у моделі прив'язані до зони «Спальня 1», а за аркушем 12 це ванна. Тут показано як «Ванна»; у ArchiCAD виправити зону.", "Висоти виводів води в моделі й на аркушах 11–12 PDF здебільшого не збігаються (у моделі часто 705 — схоже на типову висоту об'єкта). Для майстрів брати PDF? Тоді оновити модель.", "Опалення є в «Липини 5» (арк. 13–14: водяна тепла підлога ~94 м² на 1-му і ~100 м² на 2-му поверсі, радіатори). У 3D його ще немає: переносити? Котельня: розетки «згідно технічних вимог обладнання» (арк. 19) — потрібні вимоги від постачальника котла.", "Каналізація: на аркушах лише виводи з Ø і відмітками, стояків і трас немає. Де стояки й ухил — потрібна схема або вирішує майстер на місці?", "Нуль PDF — «чиста» підлога. У моделі 1-й поверх має рівні перекриття 0 і +170. Перевірити, що рівень поверху в моделі = чиста підлога, інакше висоти розійдуться.", "Висоти рамок у моделі — до центру. На аркушах для майстрів підписувати центр чи низ підрозетника? Зараз у відомості обидва."].forEach(q=>qs.push(q));
 document.getElementById('qs').innerHTML=qs.map(q=>'<li>'+q+'</li>').join('');
 // input
 const pts=new Map();let moved=0,pinch=0,mid=null;
